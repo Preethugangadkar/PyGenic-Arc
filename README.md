@@ -76,7 +76,7 @@ Static frontend. No build step required.
 - “Assigned to me” uses demo user id 1 for filtering
 - Attachment/comment counters are presentational in this version
 
-## License
-MIT
+
+
 
 
