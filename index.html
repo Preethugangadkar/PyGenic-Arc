@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2f6fed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TaskFlow">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar simple-nav">
+            <div class="brand">
+                <div class="brand-mark">TF</div>
+                <div class="brand-name">TaskFlow</div>
+            </div>
+            <nav>
+                <a class="nav-item" href="#" data-view="dashboard"><i class="ph ph-house"></i><span>Dashboard</span></a>
+                <a class="nav-item active" href="#" data-view="board"><i class="ph ph-columns"></i><span>Board</span></a>
+                <a class="nav-item" href="#" data-view="reports"><i class="ph ph-chart-line"></i><span>Reports</span></a>
+                <a class="nav-item" href="#" data-view="settings"><i class="ph ph-gear-six"></i><span>Settings</span></a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <div class="main">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn" id="sidebarToggle" title="Toggle sidebar">
+                        <i class="ph ph-list"></i>
+                    </button>
+                    <div class="breadcrumbs">
+                        <span>Dashboard</span>
+                        <i class="ph ph-caret-right"></i>
+                        <strong>Kanban</strong>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" placeholder="Search tasks, people, files..." />
+                    </div>
+                    <button class="icon-btn" title="Notifications">
+                        <i class="ph ph-bell"></i>
+                    </button>
+                    <div class="user">
+                        <div class="user-info">
+                            <div class="name">Preet</div>
+                            <div class="role">Project Admin</div>
+                        </div>
+                        <i class="ph ph-caret-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content: Dynamic Views -->
+            <div class="content">
+                <!-- Board View -->
+                <div id="board-view" class="view-content">
+                    <div class="board-toolbar">
+                        <div class="toolbar-left">
+                            <div class="page-title">Board</div>
+                            <div class="toolbar-search">
+                                <i class="ph ph-magnifying-glass"></i>
+                                <input id="searchInput" type="text" placeholder="Search issues" />
+                            </div>
+                            <div class="toolbar-filters">
+                                <label>Quick Filters</label>
+                                <select id="quickFilter">
+                                    <option value="all" selected>All</option>
+                                    <option value="high">High priority</option>
+                                    <option value="mine">Assigned to me</option>
+                                </select>
+                            </div>
+                            <div class="toolbar-filters">
+                                <label>Labels</label>
+                                <select id="labelFilter">
+                                    <option value="all" selected>All</option>
+                                    <option value="bug">bug</option>
+                                    <option value="feature">feature</option>
+                                    <option value="design">design</option>
+                                    <option value="urgent">urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <button class="btn secondary" id="exportBtn">Export</button>
+                            <label class="btn secondary" for="importInput">Import</label>
+                            <input type="file" id="importInput" accept="application/json" style="display:none" />
+                            <button class="icon-btn" id="themeToggle" title="Toggle theme"><i class="ph ph-moon"></i></button>
+                            <button class="icon-btn" id="viewToggle" title="Switch view"><i class="ph ph-layout"></i></button>
+                            <button class="btn secondary">Release</button>
+                            <button class="icon-btn"><i class="ph ph-dots-three-outline"></i></button>
+                        </div>
+                    </div>
+                    <section class="board" aria-label="Kanban Board">
+                        <div class="column" data-column="todo">
+                            <div class="column-header">
+                                <div class="title"><span class="dot dot-gray"></span> To Do</div>
+                                <div class="header-right"><span class="wip" data-wip="todo">0/0</span><div class="count" id="count-todo">0</div></div>
+                            </div>
+                            <button class="add-task-btn" data-add="todo"><i class="ph ph-plus"></i>Add Task</button>
+                            <div class="column-drop" data-dropzone="todo"></div>
+                        </div>
+
+                        <div class="column" data-column="inprogress">
+                            <div class="column-header">
+                                <div class="title"><span class="dot dot-blue"></span> In Progress</div>
+                                <div class="header-right"><span class="wip" data-wip="inprogress">0/0</span><div class="count" id="count-inprogress">0</div></div>
+                            </div>
+                            <button class="add-task-btn" data-add="inprogress"><i class="ph ph-plus"></i>Add Task</button>
+                            <div class="column-drop" data-dropzone="inprogress"></div>
+                        </div>
+
+                        <div class="column" data-column="review">
+                            <div class="column-header">
+                                <div class="title"><span class="dot dot-purple"></span> Review</div>
+                                <div class="header-right"><span class="wip" data-wip="review">0/0</span><div class="count" id="count-review">0</div></div>
+                            </div>
+                            <button class="add-task-btn" data-add="review"><i class="ph ph-plus"></i>Add Task</button>
+                            <div class="column-drop" data-dropzone="review"></div>
+                        </div>
+
+                        <div class="column" data-column="done">
+                            <div class="column-header">
+                                <div class="title"><span class="dot dot-green"></span> Done</div>
+                                <div class="header-right"><span class="wip" data-wip="done">0/0</span><div class="count" id="count-done">0</div></div>
+                            </div>
+                            <button class="add-task-btn" data-add="done"><i class="ph ph-plus"></i>Add Task</button>
+                            <div class="column-drop" data-dropzone="done"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Reports View -->
+                <div id="reports-view" class="view-content" style="display: none;">
+                    <div class="reports-header">
+                        <div class="page-title">Reports & Analytics</div>
+                        <div class="reports-controls">
+                            <select id="reportPeriod">
+                                <option value="7">Last 7 days</option>
+                                <option value="30" selected>Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="365">Last year</option>
+                            </select>
+                            <button class="btn secondary" id="exportReport">Export Report</button>
+                        </div>
+                    </div>
+
+                    <div class="reports-grid">
+                        <!-- Key Metrics -->
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-icon"><i class="ph ph-check-circle"></i></div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="totalCompleted">0</div>
+                                    <div class="metric-label">Tasks Completed</div>
+                                    <div class="metric-change" id="completedChange">+0%</div>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon"><i class="ph ph-clock"></i></div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="avgCycleTime">0d</div>
+                                    <div class="metric-label">Avg Cycle Time</div>
+                                    <div class="metric-change" id="cycleTimeChange">+0%</div>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon"><i class="ph ph-trending-up"></i></div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="velocity">0</div>
+                                    <div class="metric-label">Velocity (SP)</div>
+                                    <div class="metric-change" id="velocityChange">+0%</div>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon"><i class="ph ph-users"></i></div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="teamEfficiency">0%</div>
+                                    <div class="metric-label">Team Efficiency</div>
+                                    <div class="metric-change" id="efficiencyChange">+0%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row 1 -->
+                        <div class="charts-row">
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3>Burndown Chart</h3>
+                                    <div class="chart-legend">
+                                        <span class="legend-item"><span class="legend-dot ideal"></span>Ideal</span>
+                                        <span class="legend-item"><span class="legend-dot actual"></span>Actual</span>
+                                    </div>
+                                </div>
+                                <canvas id="burndownChart" height="200"></canvas>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3>Velocity Trend</h3>
+                                </div>
+                                <canvas id="velocityChart" height="200"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row 2 -->
+                        <div class="charts-row">
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3>Cumulative Flow Diagram</h3>
+                                </div>
+                                <canvas id="cumulativeFlowChart" height="200"></canvas>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-header">
+                                    <h3>Lead Time Distribution</h3>
+                                </div>
+                                <canvas id="leadTimeChart" height="200"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Team Performance -->
+                        <div class="team-performance">
+                            <h3>Team Performance</h3>
+                            <div class="performance-grid" id="teamPerformance">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Sprint Analysis -->
+                        <div class="sprint-analysis">
+                            <h3>Sprint Analysis</h3>
+                            <div class="sprint-grid" id="sprintAnalysis">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view-content" style="display: none;">
+                    <div class="dashboard-header">
+                        <div class="page-title">Dashboard</div>
+                        <div class="dashboard-controls">
+                            <button class="btn secondary">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="quick-stats">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="ph ph-list-checks"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-number" id="dashboardTotalTasks">0</div>
+                                    <div class="stat-label">Total Tasks</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="ph ph-clock"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-number" id="dashboardActiveTasks">0</div>
+                                    <div class="stat-label">Active Tasks</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="ph ph-check-circle"></i></div>
+                                <div class="stat-content">
+                                    <div class="stat-number" id="dashboardCompletedToday">0</div>
+                                    <div class="stat-label">Completed Today</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="recent-activity">
+                            <h3>Recent Activity</h3>
+                            <div class="activity-list" id="recentActivity">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings View -->
+                <div id="settings-view" class="view-content" style="display: none;">
+                    <div class="settings-header">
+                        <div class="page-title">Settings</div>
+                    </div>
+                    <div class="settings-content">
+                        <div class="settings-section">
+                            <h3>Board Settings</h3>
+                            <div class="setting-item">
+                                <label>WIP Limits</label>
+                                <div class="wip-settings">
+                                    <div class="wip-item">
+                                        <span>To Do</span>
+                                        <input type="number" id="wipTodo" value="9" min="0">
+                                    </div>
+                                    <div class="wip-item">
+                                        <span>In Progress</span>
+                                        <input type="number" id="wipInProgress" value="5" min="0">
+                                    </div>
+                                    <div class="wip-item">
+                                        <span>Review</span>
+                                        <input type="number" id="wipReview" value="4" min="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>Preferences</h3>
+                            <div class="setting-item">
+                                <label>Default Theme</label>
+                                <select id="defaultTheme">
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="taskModal" aria-hidden="true" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="title">Add Task</div>
+                <button class="icon-btn" id="modalClose" aria-label="Close"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <label class="field">
+                    <span class="label">Title</span>
+                    <input type="text" id="taskTitle" placeholder="e.g., Fix onboarding flow" />
+                </label>
+                <label class="field">
+                    <span class="label">Priority</span>
+                    <select id="taskPriority">
+                        <option value="low">Low</option>
+                        <option value="med" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="label">Due date</span>
+                    <input type="date" id="taskDue" />
+                </label>
+                <label class="field">
+                    <span class="label">Labels (comma separated)</span>
+                    <input type="text" id="taskLabels" placeholder="bug, design" />
+                </label>
+                <label class="field">
+                    <span class="label">Sprint/Epic</span>
+                    <select id="taskSprint">
+                        <option value="">No Sprint</option>
+                        <option value="sprint-1">Sprint 1</option>
+                        <option value="sprint-2">Sprint 2</option>
+                        <option value="epic-auth">Epic: Authentication</option>
+                        <option value="epic-ui">Epic: UI/UX</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span class="label">Story Points</span>
+                    <select id="taskPoints">
+                        <option value="0">No points</option>
+                        <option value="1">1 point</option>
+                        <option value="2">2 points</option>
+                        <option value="3">3 points</option>
+                        <option value="5">5 points</option>
+                        <option value="8">8 points</option>
+                        <option value="13">13 points</option>
+                    </select>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="chip" id="modalDelete" style="margin-right:auto; display:none"><i class="ph ph-trash"></i>Delete</button>
+                <button class="chip" id="modalCancel">Cancel</button>
+                <button class="chip sm" id="modalSave"><i class="ph ph-check"></i>Create</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
